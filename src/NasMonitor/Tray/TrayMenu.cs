@@ -15,6 +15,11 @@ internal sealed class TrayMenu : Forms.ContextMenuStrip
     private const int DwmBorderColor = 34;
     private const int DwmRound = 2;
 
+    // Mise en page du menu de Windows 11 : marge avant l'icône, largeur de l'icône, écart avant le texte
+    private const int IconLeft = 16;
+    private const int IconSize = 16;
+    private const int IconGap = 12;
+
     private readonly Palette _palette;
     private readonly Drawing.Font _glyphFont;
 
@@ -32,6 +37,7 @@ internal sealed class TrayMenu : Forms.ContextMenuStrip
 
         BackColor = _palette.Back;
         Padding = new Forms.Padding(0, Scaled(4), 0, Scaled(4));
+        ShowImageMargin = false;
         Renderer = new MenuRenderer(this);
     }
 
@@ -48,7 +54,7 @@ internal sealed class TrayMenu : Forms.ContextMenuStrip
         var item = new Forms.ToolStripMenuItem(text)
         {
             Tag = icon,
-            Padding = new Forms.Padding(Scaled(10), Scaled(6), Scaled(16), Scaled(6)),
+            Padding = new Forms.Padding(0, Scaled(6), Scaled(IconLeft + IconSize + IconGap + 24), Scaled(6)),
         };
         item.Click += (_, _) => click();
         Items.Add(item);
@@ -113,11 +119,12 @@ internal sealed class TrayMenu : Forms.ContextMenuStrip
 
         protected override void OnRenderItemText(Forms.ToolStripItemTextRenderEventArgs e)
         {
-            // Texte et icône centrés sur toute la hauteur de l'élément : la mise en page de WinForms place le
-            // texte en haut de la ligne quand la hauteur de l'élément dépasse celle du texte
-            var inset = menu.Scaled(4);
-            var margin = new Drawing.Rectangle(inset, 0, e.TextRectangle.Left - inset, e.Item.Height);
-            var text = new Drawing.Rectangle(e.TextRectangle.Left, 0, e.Item.Width - e.TextRectangle.Left, e.Item.Height);
+            // Texte et icône placés ici, centrés sur toute la hauteur de l'élément : la mise en page de WinForms
+            // place le texte en haut de la ligne et ignore la marge gauche sans colonne d'images (la marge gauche
+            // de l'élément est donc reportée à droite, pour la largeur)
+            var margin = new Drawing.Rectangle(menu.Scaled(IconLeft), 0, menu.Scaled(IconSize), e.Item.Height);
+            var left = menu.Scaled(IconLeft + IconSize + IconGap);
+            var text = new Drawing.Rectangle(left, 0, e.Item.Width - left, e.Item.Height);
             var color = e.Item.Enabled ? menu._palette.Text : menu._palette.Disabled;
             switch (e.Item.Tag)
             {
@@ -131,8 +138,7 @@ internal sealed class TrayMenu : Forms.ContextMenuStrip
                         Forms.TextFormatFlags.HorizontalCenter | Forms.TextFormatFlags.VerticalCenter | Forms.TextFormatFlags.NoPadding | Forms.TextFormatFlags.NoPrefix);
                     break;
                 case Drawing.Icon icon:
-                    var size = menu.Scaled(16);
-                    e.Graphics.DrawIcon(icon, new Drawing.Rectangle(margin.Left + (margin.Width - size) / 2, margin.Top + (margin.Height - size) / 2, size, size));
+                    e.Graphics.DrawIcon(icon, new Drawing.Rectangle(margin.Left, (margin.Height - margin.Width) / 2, margin.Width, margin.Width));
                     break;
             }
 
