@@ -1,75 +1,67 @@
-# NAS Monitor — Synology DS225+
+# NAS Monitor
 
-Petit utilitaire Windows avec icône dans le systray pour surveiller et piloter un NAS Synology.
+Petit utilitaire Windows qui surveille un NAS Synology depuis la zone de notification, l'allume (Wake-on-LAN) et l'éteint (API DSM).
 
 ## Fonctionnalités
 
-- Icône dans la barre des tâches : verte (en ligne) / rouge (hors ligne) / grise (vérification en cours)
-- Clic sur l'icône → menu :
-  - Statut actuel
-  - Vérifier maintenant
-  - Allumer (Wake-on-LAN)
-  - Éteindre le NAS (via l'API DSM)
-  - Paramètres
-  - Quitter
-- Fenêtre Paramètres pour saisir : IP du NAS, adresse MAC, port DSM, identifiant/mot de passe DSM, intervalle de vérification, démarrage automatique avec Windows
-- Les informations de connexion sont stockées **chiffrées** dans `nas_config.enc`, à côté du script/exe (aucune saisie de mot de passe maître nécessaire : le déchiffrement est automatique au lancement)
+- Icône de NAS dans la zone de notification : verte en ligne, rouge hors ligne, grise pendant la vérification.
+- Notification quand le NAS passe en ligne ou hors ligne.
+- Info-bulle : adresse, état et occupation des disques.
+- Menu de l'icône : statut, Vérifier maintenant, Allumer, Éteindre, Paramètres, Rechercher les mises à jour, Nouveautés, À propos, Quitter.
+- Interface en français ou en anglais, thème clair, sombre ou celui de Windows.
+- Mise à jour automatique depuis GitHub.
 
 ## Installation
 
-1. Installer Python 3.10+ si besoin : https://www.python.org/downloads/
-2. Installer les dépendances :
-   ```
-   pip install -r requirements.txt
-   ```
-3. Lancer le programme :
-   ```
-   python nas_monitor.py
-   ```
+1. Télécharger `NAS_Monitor.exe` depuis la page [Releases](https://github.com/jeanbrowaeyspro/NAS_Monitor/releases).
+2. Le lancer. S'il manque le runtime .NET Desktop 10, NAS Monitor propose de le télécharger et de l'installer.
+3. Accepter l'installation : NAS Monitor s'installe pour l'utilisateur courant, sans droits administrateur, dans `%LOCALAPPDATA%\Programs\NAS_Monitor`.
 
-Au premier lancement, comme aucune configuration n'existe encore, la fenêtre Paramètres s'ouvre automatiquement.
+Au premier lancement sans configuration, la fenêtre Paramètres s'ouvre.
 
-## Configuration côté NAS (DSM)
+**Ancienne version Python** : si `nas_config.enc` se trouve à côté de `NAS_Monitor.exe` au premier lancement, ses paramètres sont repris une fois pour toutes et l'ancien démarrage avec Windows est retiré. Le fichier peut ensuite être supprimé.
 
-### Wake-on-LAN (allumer le NAS)
-- Sur le NAS : **Panneau de configuration > Matériel et alimentation > Général** → cocher "Activer WOL sur réseau local".
-- Vérifier que le BIOS/carte mère et le switch/routeur autorisent le WOL (le DS225+ doit être relié en Ethernet, le Wi-Fi ne permet pas le WOL).
-- **Tu n'as pas besoin de connaître la MAC toi-même** : le logiciel la détecte automatiquement via la table ARP de Windows dès que le NAS est vu en ligne (lors des vérifications périodiques), et l'enregistre. Tu peux aussi forcer une détection manuelle avec le bouton "Détecter" dans les Paramètres (le NAS doit alors être allumé au moment du clic). Si la détection échoue malgré tout, tu peux toujours saisir la MAC manuellement — elle se trouve dans **Panneau de configuration > Info Centre** ou sur l'étiquette sous l'appareil.
+## Configuration du NAS (DSM)
 
-### API DSM (éteindre le NAS)
-- Créer si possible un compte DSM dédié avec des droits limités (administrateur nécessaire pour la commande shutdown), plutôt que d'utiliser le compte admin principal.
-- Renseigner dans le logiciel : port DSM (5001 en HTTPS par défaut, 5000 en HTTP), identifiant, mot de passe.
-- **Double authentification (2FA) activée ?** Aucun problème : la première fois que tu cliques sur "Éteindre le NAS", une petite fenêtre te demandera ton code de double authentification (Google Authenticator, etc.). Une fois validé, le logiciel enregistre un "jeton d'appareil de confiance" fourni par le NAS, chiffré dans `nas_config.enc` — les fois suivantes, l'extinction se fera directement sans redemander de code.
-- Si le code OTP est refusé ou si tu changes de NAS/compte, le logiciel redemandera automatiquement un nouveau code.
-- **Machine virtuelle en cours d'exécution ?** DSM bloque par sécurité l'extinction du NAS si une VM tourne dans Virtual Machine Manager. Le logiciel le détecte et t'avertit clairement via une notification — à toi d'arrêter la VM manuellement depuis Virtual Machine Manager avant de réessayer.
-- Si le NAS utilise un certificat auto-signé en HTTPS, c'est normal que la vérification du certificat soit désactivée dans le script (sinon la connexion échouerait) — le trafic reste chiffré, mais cela rend l'appli vulnérable à une attaque de l'intermédiaire (Man-in-the-middle) sur le réseau local. Pour un usage en LAN domestique, le risque est faible.
+### Allumer le NAS (Wake-on-LAN)
+- Dans DSM : **Panneau de configuration > Matériel et alimentation > Général**, cocher "Activer WOL sur réseau local".
+- Le NAS doit être relié en Ethernet.
+- L'adresse MAC est détectée automatiquement dès que le NAS est vu en ligne. Le bouton "Détecter" des Paramètres force la détection (NAS allumé). Sinon, elle se lit dans **Panneau de configuration > Centre d'infos > Réseau** ou sur l'étiquette du NAS.
 
-## Une seule instance à la fois
+### Éteindre le NAS (API DSM)
+- Créer de préférence un compte DSM dédié (l'extinction demande les droits administrateur).
+- Renseigner le port (5001 en HTTPS, 5000 en HTTP), l'identifiant et le mot de passe. Le bouton "Tester la connexion" vérifie que le NAS répond.
+- **Double authentification** : à la première extinction, NAS Monitor demande le code de l'application d'authentification, puis mémorise le jeton d'appareil de confiance fourni par le NAS. Les fois suivantes, aucun code n'est demandé.
+- **Machine virtuelle en marche** : DSM refuse l'extinction tant qu'une machine virtuelle tourne dans Virtual Machine Manager. NAS Monitor le signale, il faut l'arrêter puis réessayer.
+- Le certificat HTTPS du NAS n'est pas vérifié (certificat auto-signé courant sur un NAS domestique). Le trafic reste chiffré.
 
-Le logiciel empêche de le lancer deux fois en parallèle (que ce soit en `.py` ou en `.exe` compilé) : si tu essaies d'ouvrir une deuxième instance, une fenêtre t'avertit que le programme tourne déjà et te renvoie vers l'icône dans le systray.
+## Démarrage avec Windows et raccourcis
 
-## Diagnostic
+Cases des Paramètres, disponibles une fois NAS Monitor installé. Au démarrage de Windows, NAS Monitor s'ouvre dans la zone de notification seule. Un second lancement n'ouvre pas une seconde instance.
 
-Le fichier `nas_monitor.log`, créé à côté du programme, enregistre le détail technique de chaque erreur (réponses brutes de l'API DSM, codes d'erreur). Il est effacé à chaque démarrage du logiciel, pour ne contenir que les événements de la session en cours. En cas de problème, ouvre-le et copie son contenu plutôt que de te fier uniquement au message court affiché dans la notification du tray.
+## Mises à jour
 
-## Démarrage automatique avec Windows
+NAS Monitor vérifie au plus une fois par heure s'il existe une nouvelle version et la propose avec ses nouveautés. "Ignorer cette version" ne la propose plus automatiquement, la recherche manuelle du menu la montre toujours. L'option "Proposer aussi les versions d'essai" ajoute les versions X.Y.n.
 
-Cocher la case "Démarrer automatiquement avec Windows" dans les Paramètres. Cela ajoute une entrée dans le registre Windows (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`), supprimée automatiquement si la case est décochée.
+Numérotation : X.Y pour une version livrée, X.Y.n pour une version d'essai qui prépare la suivante.
 
-**Si tu utilises un .exe compilé (voir section suivante) :** ça fonctionne sans aucune modification, c'est même le cas d'usage prévu — l'entrée de démarrage pointe directement vers ton `.exe`, pas besoin de Python installé. Seule chose à retenir : si tu déplaces le `.exe` après avoir activé l'option, décoche puis recoche la case pour mettre à jour le chemin enregistré dans le registre.
+## Fichiers
 
-## Créer un exécutable (.exe) — optionnel
+| Contenu | Emplacement |
+|---|---|
+| Programme | `%LOCALAPPDATA%\Programs\NAS_Monitor\NAS_Monitor.exe` |
+| Paramètres (mot de passe chiffré pour l'utilisateur Windows) | `%APPDATA%\NAS_Monitor\settings.json` |
+| Journal, un fichier par jour, 14 jours | `%LOCALAPPDATA%\NAS_Monitor\logs` |
 
-Pour éviter d'avoir Python installé sur la machine cible :
+En cas de problème, le journal contient le détail des erreurs (réponses de DSM, codes d'erreur). Le menu À propos ouvre ces dossiers.
 
-```
-pip install pyinstaller
-pyinstaller --onefile --noconsole --name "NAS Monitor" nas_monitor.py
-```
+## Désinstallation
 
-L'exécutable sera généré dans le dossier `dist/`. Le fichier `nas_config.enc` sera alors créé à côté de l'exe.
+Menu Paramètres, bouton "Désinstaller" : retire le démarrage avec Windows, les raccourcis, les paramètres et le programme. Le journal est conservé.
 
-## Sécurité — points importants
+## Développement
 
-- Le fichier `nas_config.enc` est chiffré avec une clé intégrée au programme : il protège contre une lecture directe du fichier (notepad, copie sur clé USB...), mais pas contre quelqu'un ayant accès au code source du logiciel.
-- Si tu veux une protection plus forte (mot de passe maître demandé à chaque démarrage), c'est possible mais nécessite de ressaisir un mot de passe à chaque lancement — n'hésite pas à demander si tu changes d'avis plus tard.
+- C# / WPF, .NET 10. `src\NasMonitor.Core` (logique sans interface), `src\NasMonitor` (application), `src\NasMonitor.Launcher` (lanceur .NET Framework 4.8 qui embarque l'application et vérifie le runtime), `tests\NasMonitor.Tests` (xUnit).
+- `build.cmd` produit `dist\NAS_Monitor.exe` et son empreinte SHA-256. Tests : `dotnet test NAS_Monitor.slnx`.
+- Version unique dans `Versions.props`, rubrique correspondante dans `CHANGELOG.md`. Une étiquette `vX.Y` ou `vX.Y.n` déclenche la publication par GitHub Actions (`vX.Y.0` est refusée).
+- Icônes générées par `dotnet run build_tools\MakeIcon.cs`.

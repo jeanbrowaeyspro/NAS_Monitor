@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Application WPF : icône de la zone de notification, paramètres et mise à jour. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Icône de la zone de notification (NotifyIcon). -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- NAS_Monitor.exe est le lanceur, qui embarque cette application. -->
+    <AssemblyName>NAS_Monitor.App</AssemblyName>
+    <RootNamespace>NasMonitor</RootNamespace>
+    <AssemblyTitle>NAS Monitor</AssemblyTitle>
+    <ApplicationIcon>..\..\assets\icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Thème Fluent (Application.ThemeMode) : API encore marquée expérimentale. -->
+    <NoWarn>$(NoWarn);WPF0001;WFO0003</NoWarn>
+  </PropertyGroup>
+
+  <!-- Exe unique sans runtime embarqué : le lanceur vérifie que le runtime .NET
+       Desktop 10 est installé avant de démarrer l'application. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NasMonitor.Core\NasMonitor.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="..\..\assets\icon.ico" Link="assets\icon.ico" />
+    <!-- Icônes d'état de la zone de notification : en ligne, hors ligne, inconnu. -->
+    <Resource Include="..\..\assets\nas_online.ico" Link="assets\nas_online.ico" />
+    <Resource Include="..\..\assets\nas_offline.ico" Link="assets\nas_offline.ico" />
+    <Resource Include="..\..\assets\nas_unknown.ico" Link="assets\nas_unknown.ico" />
+    <!-- Nouveautés (menu de la zone de notification) : CHANGELOG embarqué. -->
+    <EmbeddedResource Include="..\..\CHANGELOG.md" LogicalName="CHANGELOG.md" />
+  </ItemGroup>
+
+  <!-- WinForms n'est utilisé que pour l'icône de notification : pas de conflit de noms avec WPF. -->
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
+    <Using Include="NasMonitor.Theme" />
+    <Using Include="NasMonitor.ViewModels" />
+  </ItemGroup>
+
+</Project>

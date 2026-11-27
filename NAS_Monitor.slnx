@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NasMonitor.Core/NasMonitor.Core.csproj" />
+    <Project Path="src/NasMonitor.Launcher/NasMonitor.Launcher.csproj" />
+    <Project Path="src/NasMonitor/NasMonitor.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NasMonitor.Tests/NasMonitor.Tests.csproj" />
+  </Folder>
+</Solution>
