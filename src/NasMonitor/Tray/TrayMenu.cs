@@ -20,6 +20,7 @@ internal sealed class TrayMenu : Forms.ContextMenuStrip
     private const int IconSize = 16;
     private const int IconGap = 12;
     private const int TextRight = 24;
+    private const int TaskbarGap = 12;
 
     private readonly Palette _palette;
     private readonly Drawing.Font _glyphFont;
@@ -68,17 +69,61 @@ internal sealed class TrayMenu : Forms.ContextMenuStrip
     private int TextLeft => Scaled(IconLeft + IconSize + IconGap);
 
     /// <summary>
+    /// Ouvre le menu comme ceux de Windows 11 : au-dessus de la barre des tâches (ou à côté si elle est sur un autre
+    /// bord), centré sur le clic, sans déborder de la zone de travail de l'écran. Barre masquée automatiquement :
+    /// au-dessus du clic.
+    /// </summary>
+    public void ShowAboveTaskbar(Drawing.Point click)
+    {
+        FitWidth();
+        var size = GetPreferredSize(Drawing.Size.Empty);
+        var screen = Forms.Screen.FromPoint(click);
+        var area = screen.WorkingArea;
+        var gap = Scaled(TaskbarGap);
+        var x = click.X - size.Width / 2;
+        var y = Math.Min(click.Y, area.Bottom) - gap - size.Height;
+        if (area.Top > screen.Bounds.Top)
+        {
+            y = area.Top + gap;
+        }
+        else if (area.Left > screen.Bounds.Left)
+        {
+            (x, y) = (area.Left + gap, click.Y - size.Height / 2);
+        }
+        else if (area.Right < screen.Bounds.Right)
+        {
+            (x, y) = (area.Right - gap - size.Width, click.Y - size.Height / 2);
+        }
+
+        x = Math.Clamp(x, area.Left, Math.Max(area.Left, area.Right - size.Width));
+        y = Math.Clamp(y, area.Top, Math.Max(area.Top, area.Bottom - size.Height));
+
+        // Premier plan, sinon le menu ne se ferme pas quand on clique ailleurs
+        _ = SetForegroundWindow(Handle);
+        Show(new Drawing.Point(x, y));
+    }
+
+    /// <summary>
     /// Largeur calculée à l'ouverture sur le texte le plus long : la mise en page de WinForms ne connaît pas la
     /// place de l'icône, dessinée par le moteur de rendu.
     /// </summary>
-    protected override void OnOpening(System.ComponentModel.CancelEventArgs e)
+    private void FitWidth()
     {
         var text = Items.OfType<Forms.ToolStripMenuItem>()
             .Select(item => Forms.TextRenderer.MeasureText(item.Text, item.Font).Width)
             .DefaultIfEmpty()
             .Max();
         MinimumSize = new Drawing.Size(TextLeft + text + Scaled(TextRight) + Padding.Horizontal, 0);
-        base.OnOpening(e);
+    }
+
+    /// <summary>Lignes étirées sur toute la largeur du menu, que la mise en page de WinForms laisse à leur taille.</summary>
+    protected override void OnLayout(Forms.LayoutEventArgs e)
+    {
+        base.OnLayout(e);
+        foreach (var item in Items.OfType<Forms.ToolStripMenuItem>().Where(item => item.Width != Width - 2 * item.Bounds.X))
+        {
+            item.Width = Width - 2 * item.Bounds.X;
+        }
     }
 
     private static Drawing.Color Rgb(int rgb) => Drawing.Color.FromArgb(0xFF << 24 | rgb);
@@ -103,6 +148,9 @@ internal sealed class TrayMenu : Forms.ContextMenuStrip
 
         base.Dispose(disposing);
     }
+
+    [DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr window);
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);

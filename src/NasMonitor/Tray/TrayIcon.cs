@@ -31,6 +31,8 @@ public sealed class TrayIcon : IDisposable
     private readonly Forms.NotifyIcon _icon;
     private readonly Dictionary<NasState, Drawing.Icon> _images;
     private NasState _state = NasState.Unknown;
+    private TrayMenu? _menu;
+    private Forms.ToolStripMenuItem? _status;
     private Action? _clicked;
 
     public TrayIcon(TrayActions actions)
@@ -50,6 +52,15 @@ public sealed class TrayIcon : IDisposable
             clicked?.Invoke();
         };
         _icon.BalloonTipClosed += (_, _) => _clicked = null;
+        _icon.MouseUp += (_, e) =>
+        {
+            if (e.Button == Forms.MouseButtons.Right && _menu is not null && _status is not null)
+            {
+                _status.Text = StatusText(_state);
+                _status.Tag = _images[_state];
+                _menu.ShowAboveTaskbar(Forms.Cursor.Position);
+            }
+        };
         Rebuild();
         _icon.Visible = true;
         ThemeManager.ThemeChanged += Rebuild;
@@ -84,11 +95,6 @@ public sealed class TrayIcon : IDisposable
         var menu = new TrayMenu(ThemeManager.CurrentIsDark);
         var status = menu.AddItem(StatusText(_state), _images[_state], () => { });
         status.Enabled = false;
-        menu.Opening += (_, _) =>
-        {
-            status.Text = StatusText(_state);
-            status.Tag = _images[_state];
-        };
         menu.AddItem(L.T("Check now"), Glyphs.Refresh, _actions.CheckNow);
         menu.AddSeparator();
         menu.AddItem(L.T("Switch on"), Glyphs.Wake, _actions.Wake);
@@ -100,9 +106,9 @@ public sealed class TrayIcon : IDisposable
         menu.AddItem(L.T("About"), Glyphs.Info, _actions.About);
         menu.AddSeparator();
         menu.AddItem(L.T("Quit"), Glyphs.Quit, _actions.Quit);
-        var old = _icon.ContextMenuStrip;
-        _icon.ContextMenuStrip = menu;
-        old?.Dispose();
+        _menu?.Dispose();
+        _menu = menu;
+        _status = status;
     }
 
     private static Drawing.Icon LoadIcon(string file)
@@ -115,7 +121,7 @@ public sealed class TrayIcon : IDisposable
     {
         ThemeManager.ThemeChanged -= Rebuild;
         _icon.Visible = false;
-        _icon.ContextMenuStrip?.Dispose();
+        _menu?.Dispose();
         _icon.Dispose();
         foreach (var image in _images.Values)
             image.Dispose();
