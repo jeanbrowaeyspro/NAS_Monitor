@@ -1,6 +1,6 @@
 # Nouveautés
 
-## [1.0.0] - 2026-11-27
+## [0.0.1] - 2026-11-27
 
 Première version en C# / WPF, qui remplace la version Python.
 

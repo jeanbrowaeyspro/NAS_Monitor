@@ -7,5 +7,5 @@
 - Lanceur sur un PC sans runtime .NET Desktop 10 : téléchargement et installation proposés.
 
 ## Publication
-- Créer le dépôt public jeanbrowaeyspro/NAS_Monitor, après la recherche de secrets dans tout l'historique.
-- Première étiquette v1.0, puis essai de la mise à jour automatique avec une version d'essai v1.0.1.
+- Essai de la mise à jour automatique avec une version d'essai v0.0.2 (option "Proposer aussi les versions d'essai" cochée).
+- Première livraison v1.0.
