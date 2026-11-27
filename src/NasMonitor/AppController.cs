@@ -65,8 +65,7 @@ public sealed class AppController : IDisposable
             Shutdown: () => Run(ShutdownAsync),
             Settings: ShowSettings,
             CheckUpdate: () => Run(() => CheckSelfUpdateAsync(manual: true)),
-            News: () => ShowSingle(() => new NewsWindow(NewsWindow.Embedded())),
-            About: () => ShowSingle(() => new AboutWindow(Services.Paths)),
+            About: () => ShowSingle(() => new AboutWindow(Services.Paths, () => ShowSingle(() => new NewsWindow(NewsWindow.Embedded())))),
             Quit: Quit));
         UpdateTray();
         if (imported)

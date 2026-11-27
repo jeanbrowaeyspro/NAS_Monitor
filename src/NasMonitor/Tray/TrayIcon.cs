@@ -12,7 +12,6 @@ public sealed record TrayActions(
     Action Shutdown,
     Action Settings,
     Action CheckUpdate,
-    Action News,
     Action About,
     Action Quit);
 
@@ -102,7 +101,6 @@ public sealed class TrayIcon : IDisposable
         menu.AddSeparator();
         menu.AddItem(L.T("Settings"), Glyphs.Settings, _actions.Settings);
         menu.AddItem(L.T("Check for updates"), Glyphs.Download, _actions.CheckUpdate);
-        menu.AddItem(L.T("What's new"), Glyphs.News, _actions.News);
         menu.AddItem(L.T("About"), Glyphs.Info, _actions.About);
         menu.AddSeparator();
         menu.AddItem(L.T("Quit"), Glyphs.Quit, _actions.Quit);
@@ -135,7 +133,6 @@ public sealed class TrayIcon : IDisposable
         public const string Power = "";
         public const string Settings = "";
         public const string Download = "";
-        public const string News = "";
         public const string Info = "";
         public const string Quit = "";
     }

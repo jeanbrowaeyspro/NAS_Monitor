@@ -4,7 +4,7 @@ using System.Windows.Controls;
 
 namespace NasMonitor;
 
-/// <summary>À propos : icône, nom, version, auteur, chemins des réglages et du journal, composants tiers.</summary>
+/// <summary>À propos : icône, nom, version, auteur, chemins des réglages et du journal, composants tiers, accès aux nouveautés.</summary>
 public sealed class AboutWindow : ThemedWindow
 {
     private const string Author = "Jean Browaeys — Automaticien Indépendant";
@@ -15,7 +15,7 @@ public sealed class AboutWindow : ThemedWindow
         (".NET, WPF, Windows Forms", "MIT License, © .NET Foundation and Contributors"),
     ];
 
-    public AboutWindow(AppPaths paths)
+    public AboutWindow(AppPaths paths, Action showNews)
     {
         Title = $"{AppInfo.Name} - {L.T("About")}";
         SizeToContent = SizeToContent.Height;
@@ -44,9 +44,15 @@ public sealed class AboutWindow : ThemedWindow
         content.Children.Add(Section(L.T("Third-party components")));
         content.Children.Add(Ui.KeyValueGrid(ThirdParty.Select(t => (t.Name, t.License))));
 
-        var close = new Button { Content = L.T("Close"), IsDefault = true, IsCancel = true, MinWidth = 100, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 20, 0, 0) };
+        var buttons = new DockPanel { Margin = new Thickness(0, 20, 0, 0) };
+        var news = new Button { Content = L.T("What's new"), MinWidth = 100 };
+        news.Click += (_, _) => showNews();
+        var close = new Button { Content = L.T("Close"), IsDefault = true, IsCancel = true, MinWidth = 100, HorizontalAlignment = HorizontalAlignment.Right };
         close.Click += (_, _) => Close();
-        content.Children.Add(close);
+        DockPanel.SetDock(news, Dock.Left);
+        buttons.Children.Add(news);
+        buttons.Children.Add(close);
+        content.Children.Add(buttons);
         Content = content;
     }
 
