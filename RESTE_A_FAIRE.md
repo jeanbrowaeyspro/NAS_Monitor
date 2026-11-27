@@ -6,6 +6,3 @@
 - Notification au passage en ligne et hors ligne, info-bulle avec l'occupation des disques.
 - Lanceur sur un PC sans runtime .NET Desktop 10 : téléchargement et installation proposés.
 
-## Publication
-- Essai de la mise à jour automatique avec une version d'essai v0.0.2 (option "Proposer aussi les versions d'essai" cochée).
-- Première livraison v1.0.
