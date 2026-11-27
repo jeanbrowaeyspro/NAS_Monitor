@@ -41,8 +41,6 @@ public sealed class AppSettings
     public bool IncludePrereleases { get; set; }
     /// <summary>Version de NAS Monitor ignorée : plus proposée automatiquement.</summary>
     public string? SkippedVersion { get; set; }
-    /// <summary>Dernière recherche de mise à jour (au plus une par heure).</summary>
-    public DateTimeOffset? LastUpdateCheck { get; set; }
     /// <summary>Dernière version lancée : nouveautés proposées après une mise à jour.</summary>
     public string? LastSeenVersion { get; set; }
     /// <summary>Configuration de la version Python (nas_config.enc) déjà reprise : plus jamais relue.</summary>

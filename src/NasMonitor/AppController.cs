@@ -32,7 +32,7 @@ public sealed class AppController : IDisposable
         _app = app;
         Services = services;
         _timer = new DispatcherTimer { Interval = Settings.Interval };
-        _timer.Tick += (_, _) => Run(OnTickAsync);
+        _timer.Tick += (_, _) => Run(CheckAsync);
     }
 
     public AppServices Services { get; }
@@ -83,12 +83,6 @@ public sealed class AppController : IDisposable
     {
         if (!args.Startup)
             _tray?.Notify(L.T("NAS Monitor is already running in the notification area."));
-    }
-
-    private async Task OnTickAsync()
-    {
-        await CheckAsync();
-        await CheckSelfUpdateAsync(manual: false);
     }
 
     /// <summary>Lance une action asynchrone du menu ou du minuteur : une erreur imprévue est journalisée et affichée.</summary>
@@ -326,10 +320,9 @@ public sealed class AppController : IDisposable
         _app.Shutdown();
     }
 
+    /// <summary>Recherche de mise à jour : automatique une seule fois au démarrage, puis seulement à la demande.</summary>
     public async Task CheckSelfUpdateAsync(bool manual)
     {
-        if (!manual && !UpdateService.IsCheckDue(Settings.LastUpdateCheck, DateTimeOffset.Now))
-            return;
         var (update, error) = await FindSelfUpdateAsync(manual);
         if (error is not null)
         {
@@ -359,8 +352,6 @@ public sealed class AppController : IDisposable
         {
             var update = await Services.CreateUpdateService().CheckAsync(SemVersion.Parse(AppInfo.Version), Settings.IncludePrereleases,
                                                                           Settings.SkippedVersion, manual);
-            Settings.LastUpdateCheck = DateTimeOffset.Now;
-            Services.SaveSettings();
             return (update, null);
         }
         catch (Exception exc) when (exc is GitHubException or HttpRequestException or TaskCanceledException)

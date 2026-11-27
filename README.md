@@ -41,7 +41,7 @@ Cases des Paramètres, disponibles une fois NAS Monitor installé. Au démarrage
 
 ## Mises à jour
 
-NAS Monitor vérifie au plus une fois par heure s'il existe une nouvelle version et la propose avec ses nouveautés. "Ignorer cette version" ne la propose plus automatiquement, la recherche manuelle du menu la montre toujours. L'option "Proposer aussi les versions d'essai" ajoute les versions X.Y.n.
+NAS Monitor vérifie à son démarrage, puis à la demande (menu de la zone de notification), s'il existe une nouvelle version et la propose avec ses nouveautés. "Ignorer cette version" ne la propose plus automatiquement, la recherche manuelle du menu la montre toujours. L'option "Proposer aussi les versions d'essai" ajoute les versions X.Y.n.
 
 Numérotation : X.Y pour une version livrée, X.Y.n pour une version d'essai qui prépare la suivante.
 

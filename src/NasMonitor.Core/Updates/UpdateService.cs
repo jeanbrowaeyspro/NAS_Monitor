@@ -21,11 +21,6 @@ public sealed class UpdateService(GitHubRepositoryClient client)
     public const string LauncherAsset = AppPaths.LauncherFileName;
     public const string ChecksumAsset = LauncherAsset + ".sha256";
 
-    /// <summary>Jamais deux recherches automatiques à moins d'une heure d'écart.</summary>
-    public static readonly TimeSpan MinimumInterval = TimeSpan.FromHours(1);
-
-    public static bool IsCheckDue(DateTimeOffset? last, DateTimeOffset now) => last is null || now - last.Value >= MinimumInterval;
-
     /// <summary>
     /// Version plus récente que <paramref name="current"/>, null si l'application est à jour. Une version ignorée
     /// n'est proposée qu'à une recherche manuelle.

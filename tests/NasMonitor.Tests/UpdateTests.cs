@@ -119,15 +119,6 @@ public class UpdateTests
         Assert.Equal("1.1.0", (await service.CheckAsync(current, false, "1.0.9", manual: false))?.Version.ToString());
     }
 
-    [Fact]
-    public void La_recherche_automatique_attend_une_heure()
-    {
-        var now = DateTimeOffset.Now;
-        Assert.True(UpdateService.IsCheckDue(null, now));
-        Assert.False(UpdateService.IsCheckDue(now.AddMinutes(-59), now));
-        Assert.True(UpdateService.IsCheckDue(now.AddHours(-1), now));
-    }
-
     [Theory]
     [InlineData("ABCDEF0123456789abcdef0123456789ABCDEF0123456789abcdef0123456789  NAS_Monitor.exe")]
     [InlineData("abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789\n")]
