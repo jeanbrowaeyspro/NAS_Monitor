@@ -19,6 +19,7 @@ internal sealed class TrayMenu : Forms.ContextMenuStrip
     private const int IconLeft = 16;
     private const int IconSize = 16;
     private const int IconGap = 12;
+    private const int TextRight = 24;
 
     private readonly Palette _palette;
     private readonly Drawing.Font _glyphFont;
@@ -54,7 +55,7 @@ internal sealed class TrayMenu : Forms.ContextMenuStrip
         var item = new Forms.ToolStripMenuItem(text)
         {
             Tag = icon,
-            Padding = new Forms.Padding(0, Scaled(6), Scaled(IconLeft + IconSize + IconGap + 24), Scaled(6)),
+            Padding = new Forms.Padding(0, Scaled(6), 0, Scaled(6)),
         };
         item.Click += (_, _) => click();
         Items.Add(item);
@@ -62,6 +63,23 @@ internal sealed class TrayMenu : Forms.ContextMenuStrip
     }
 
     private int Scaled(int pixels) => pixels * DeviceDpi / 96;
+
+    /// <summary>Gauche du texte, après la marge et l'icône.</summary>
+    private int TextLeft => Scaled(IconLeft + IconSize + IconGap);
+
+    /// <summary>
+    /// Largeur calculée à l'ouverture sur le texte le plus long : la mise en page de WinForms ne connaît pas la
+    /// place de l'icône, dessinée par le moteur de rendu.
+    /// </summary>
+    protected override void OnOpening(System.ComponentModel.CancelEventArgs e)
+    {
+        var text = Items.OfType<Forms.ToolStripMenuItem>()
+            .Select(item => Forms.TextRenderer.MeasureText(item.Text, item.Font).Width)
+            .DefaultIfEmpty()
+            .Max();
+        MinimumSize = new Drawing.Size(TextLeft + text + Scaled(TextRight) + Padding.Horizontal, 0);
+        base.OnOpening(e);
+    }
 
     private static Drawing.Color Rgb(int rgb) => Drawing.Color.FromArgb(0xFF << 24 | rgb);
 
@@ -120,10 +138,9 @@ internal sealed class TrayMenu : Forms.ContextMenuStrip
         protected override void OnRenderItemText(Forms.ToolStripItemTextRenderEventArgs e)
         {
             // Texte et icône placés ici, centrés sur toute la hauteur de l'élément : la mise en page de WinForms
-            // place le texte en haut de la ligne et ignore la marge gauche sans colonne d'images (la marge gauche
-            // de l'élément est donc reportée à droite, pour la largeur)
+            // place le texte en haut de la ligne et ignore la marge gauche sans colonne d'images
             var margin = new Drawing.Rectangle(menu.Scaled(IconLeft), 0, menu.Scaled(IconSize), e.Item.Height);
-            var left = menu.Scaled(IconLeft + IconSize + IconGap);
+            var left = menu.TextLeft;
             var text = new Drawing.Rectangle(left, 0, e.Item.Width - left, e.Item.Height);
             var color = e.Item.Enabled ? menu._palette.Text : menu._palette.Disabled;
             switch (e.Item.Tag)
