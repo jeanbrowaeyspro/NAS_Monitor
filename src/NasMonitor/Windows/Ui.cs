@@ -94,13 +94,16 @@ public static class Ui
         return grid;
     }
 
-    /// <summary>Ligne de Paramètres : libellé à gauche, contrôle à droite.</summary>
+    /// <summary>
+    /// Ligne de Paramètres : libellé à gauche, contrôle à droite. La colonne des libellés prend la largeur du plus
+    /// long (conteneur marqué <see cref="Grid.IsSharedSizeScopeProperty"/>), dans toutes les langues.
+    /// </summary>
     public static FrameworkElement Row(string label, FrameworkElement control)
     {
         var grid = new Grid { Margin = new Thickness(0, 0, 0, 10) };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(160) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, MinWidth = 140, SharedSizeGroup = "Label" });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        var text = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center };
+        var text = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 16, 0) };
         Grid.SetColumn(control, 1);
         grid.Children.Add(text);
         grid.Children.Add(control);

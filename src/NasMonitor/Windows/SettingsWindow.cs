@@ -63,6 +63,7 @@ public sealed class SettingsWindow : ThemedWindow
         _prereleases = Ui.Check(L.T("Also offer test versions"), settings.IncludePrereleases, _ => { });
 
         var body = new StackPanel { Margin = new Thickness(24, 16, 24, 8) };
+        Grid.SetIsSharedSizeScope(body, true);
         body.Children.Add(Section(L.T("NAS connection"), first: true));
         body.Children.Add(Ui.Row(L.T("IP address"), _ip));
         body.Children.Add(Ui.Row(L.T("MAC address"), WithButton(_mac, L.T("Detect"), DetectMacAsync)));
