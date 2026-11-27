@@ -1,0 +1,10 @@
+# Produits de compilation
+bin/
+obj/
+build/
+dist/
+*.exe
+# Données locales de l'ancienne version Python (identifiants chiffrés, journal)
+nas_config.enc
+*.log
+.vs/
