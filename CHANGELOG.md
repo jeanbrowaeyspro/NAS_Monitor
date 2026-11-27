@@ -1,5 +1,10 @@
 # Nouveautés
 
+## [0.0.2] - 2026-11-27
+
+### Modifié
+- Version d'essai de la mise à jour automatique depuis la 0.0.1, sans autre changement.
+
 ## [0.0.1] - 2026-11-27
 
 Première version en C# / WPF, qui remplace la version Python.
