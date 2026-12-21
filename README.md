@@ -41,7 +41,7 @@ Cases des Paramètres, disponibles une fois NAS Monitor installé. Au démarrage
 
 ## Mises à jour
 
-NAS Monitor vérifie à son démarrage, puis à la demande (menu de la zone de notification), s'il existe une nouvelle version et la propose avec ses nouveautés. "Ignorer cette version" ne la propose plus automatiquement, la recherche manuelle du menu la montre toujours. L'option "Proposer aussi les versions d'essai" ajoute les versions X.Y.n.
+NAS Monitor vérifie à son démarrage, puis à la demande (menu de la zone de notification), s'il existe une nouvelle version et la propose avec ses nouveautés. "Ignorer cette version" ne la propose plus automatiquement, la recherche manuelle du menu la montre toujours. Seule la dernière version en ligne est proposée. La case "Inclure les versions d'essai" des Paramètres (décochée par défaut) y ajoute les versions X.Y.n.
 
 Numérotation : X.Y pour une version livrée, X.Y.n pour une version d'essai qui prépare la suivante.
 
@@ -63,5 +63,5 @@ Menu Paramètres, bouton "Désinstaller" : retire le démarrage avec Windows, le
 
 - C# / WPF, .NET 10. `src\NasMonitor.Core` (logique sans interface), `src\NasMonitor` (application), `src\NasMonitor.Launcher` (lanceur .NET Framework 4.8 qui embarque l'application et vérifie le runtime), `tests\NasMonitor.Tests` (xUnit).
 - `build.cmd` produit `dist\NAS_Monitor.exe` et son empreinte SHA-256. Tests : `dotnet test NAS_Monitor.slnx`.
-- Version unique dans `Versions.props`, rubrique correspondante dans `CHANGELOG.md`. Une étiquette `vX.Y` ou `vX.Y.n` déclenche la publication par GitHub Actions (`vX.Y.0` est refusée).
+- Version unique dans `Versions.props`, rubrique `## [X.Y.n]` ou `## [X.Y]` dans `CHANGELOG.md`. Travail sur la branche `essai`, `main` ne porte que les livraisons. Publication par `publier.cmd` (script commun, réglages dans `publication.json`), `publier.cmd -Verifier` pour les seuls contrôles.
 - Icônes générées par `dotnet run build_tools\MakeIcon.cs`.

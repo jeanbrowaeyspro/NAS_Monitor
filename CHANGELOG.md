@@ -1,6 +1,11 @@
 # Nouveautés
 
-## [1.0.0] - 2026-11-27
+## [1.0.1] - 2026-12-21
+
+### Modifié
+- Mise à jour : seule la dernière version en ligne est proposée. Les versions d'essai ne le sont que si la case "Inclure les versions d'essai" des Paramètres est cochée.
+
+## [1.0] - 2026-11-27
 
 Première livraison de la version C# / WPF, qui remplace la version Python.
 
