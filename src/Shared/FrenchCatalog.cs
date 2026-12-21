@@ -75,7 +75,7 @@ internal static class FrenchCatalog
         ["Start with Windows"] = "Démarrer avec Windows",
         ["Desktop shortcut"] = "Raccourci sur le Bureau",
         ["Start menu shortcut"] = "Raccourci dans le menu Démarrer",
-        ["Also offer test versions"] = "Proposer aussi les versions d'essai",
+        ["Include test versions"] = "Inclure les versions d'essai",
         ["NAS connection"] = "Connexion au NAS",
         ["IP address"] = "Adresse IP",
         ["MAC address"] = "Adresse MAC",

@@ -45,26 +45,28 @@ public sealed class UpdateService(GitHubRepositoryClient client)
     }
 
     /// <summary>
-    /// Plus haute release supérieure à <paramref name="current"/> qui porte le lanceur et son empreinte. Les versions
-    /// d'essai (X.Y.n, n &gt; 0, ou marquées préversion) ne sont retenues que si elles sont demandées ou si la version
-    /// installée est elle-même un essai : un poste d'essai reçoit les essais suivants et la livraison qui les clôt.
+    /// Dernière version en ligne, proposée si elle est supérieure à <paramref name="current"/> (comparaison indice
+    /// par indice) et porte le lanceur et son empreinte. Les versions d'essai (X.Y.n, n &gt; 0, ou marquées
+    /// préversion) ne comptent que si la case "Inclure les versions d'essai" est cochée.
     /// </summary>
     public static AvailableUpdate? SelectUpdate(IEnumerable<GitHubRelease> releases, SemVersion current, bool includePrereleases)
     {
-        var allowTests = includePrereleases || current.IsTestVersion;
-        AvailableUpdate? best = null;
+        GitHubRelease? latest = null;
+        SemVersion? latestVersion = null;
         foreach (var release in releases)
         {
             if (release.Draft || !SemVersion.TryParse(release.TagName, out var version)
-                || ((release.Prerelease || version.IsTestVersion) && !allowTests)
-                || version <= current || (best is not null && version <= best.Version))
+                || ((release.Prerelease || version.IsTestVersion) && !includePrereleases)
+                || (latestVersion is not null && version <= latestVersion))
                 continue;
-            var launcher = release.FindAsset(n => n.Equals(LauncherAsset, StringComparison.OrdinalIgnoreCase));
-            var checksum = release.FindAsset(n => n.Equals(ChecksumAsset, StringComparison.OrdinalIgnoreCase));
-            if (launcher is not null && checksum is not null)
-                best = new AvailableUpdate(version, release, launcher, checksum);
+            latest = release;
+            latestVersion = version;
         }
-        return best;
+        if (latest is null || latestVersion is null || latestVersion <= current)
+            return null;
+        var launcher = latest.FindAsset(n => n.Equals(LauncherAsset, StringComparison.OrdinalIgnoreCase));
+        var checksum = latest.FindAsset(n => n.Equals(ChecksumAsset, StringComparison.OrdinalIgnoreCase));
+        return launcher is not null && checksum is not null ? new AvailableUpdate(latestVersion, latest, launcher, checksum) : null;
     }
 
     /// <summary>Télécharge le lanceur vers <paramref name="destination"/> et vérifie son empreinte et son en-tête.</summary>

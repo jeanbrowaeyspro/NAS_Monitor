@@ -60,7 +60,7 @@ public sealed class SettingsWindow : ThemedWindow
         _startMenuShortcut = Ui.Check(L.T("Start menu shortcut"), settings.StartMenuShortcut, _ => { });
         foreach (var box in new[] { _runAtStartup, _desktopShortcut, _startMenuShortcut })
             box.IsEnabled = installed;
-        _prereleases = Ui.Check(L.T("Also offer test versions"), settings.IncludePrereleases, _ => { });
+        _prereleases = Ui.Check(L.T("Include test versions"), settings.IncludePrereleases, _ => { });
 
         var body = new StackPanel { Margin = new Thickness(24, 16, 24, 8) };
         Grid.SetIsSharedSizeScope(body, true);

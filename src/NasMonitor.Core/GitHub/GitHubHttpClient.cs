@@ -65,6 +65,7 @@ public abstract class GitHubHttpClient : IDisposable
         using var request = new HttpRequestMessage(method, url);
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(accept));
         request.Headers.Add("X-GitHub-Api-Version", "2022-11-28");
+        request.Headers.CacheControl = new CacheControlHeaderValue { NoCache = true };
 
         HttpResponseMessage response;
         try
