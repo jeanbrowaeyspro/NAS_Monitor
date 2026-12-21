@@ -2,6 +2,6 @@
   <!-- Version du produit, seule source du numéro : X.Y.n pour une version d'essai, X.Y.0 pour une livraison.
        Publication : publier.cmd (script commun, réglages dans publication.json). -->
   <PropertyGroup>
-    <NasMonitorVersion>1.0.1</NasMonitorVersion>
+    <NasMonitorVersion>1.1.0</NasMonitorVersion>
   </PropertyGroup>
 </Project>

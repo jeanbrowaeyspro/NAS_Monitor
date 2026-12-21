@@ -1,9 +1,10 @@
 # Nouveautés
 
-## [1.0.1] - 2026-12-21
+## [1.1] - 2026-12-21
 
 ### Modifié
 - Mise à jour : seule la dernière version en ligne est proposée. Les versions d'essai ne le sont que si la case "Inclure les versions d'essai" des Paramètres est cochée.
+- La case des Paramètres s'appelle "Inclure les versions d'essai", en français et en anglais.
 
 ## [1.0] - 2026-11-27
 
