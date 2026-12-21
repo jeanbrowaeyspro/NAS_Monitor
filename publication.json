@@ -6,7 +6,7 @@
     "dotnet test NAS_Monitor.slnx -c Release"
   ],
   "construction": [
-    "build.cmd"
+    ".\\build.cmd"
   ],
   "fichiers": [
     "dist\\NAS_Monitor.exe"
