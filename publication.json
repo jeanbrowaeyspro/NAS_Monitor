@@ -1,0 +1,19 @@
+{
+  "nom": "NAS Monitor",
+  "version": { "fichier": "Versions.props", "xml": "NasMonitorVersion" },
+  "changelog": "CHANGELOG.md",
+  "controles": [
+    "dotnet test NAS_Monitor.slnx -c Release"
+  ],
+  "construction": [
+    "build.cmd"
+  ],
+  "fichiers": [
+    "dist\\NAS_Monitor.exe"
+  ],
+  "empreintes": true,
+  "titre": "NAS Monitor {numero}",
+  "confidentialite": {
+    "ip": true
+  }
+}

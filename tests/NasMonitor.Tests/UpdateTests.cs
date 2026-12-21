@@ -87,12 +87,13 @@ public class UpdateTests
     }
 
     [Fact]
-    public void Depuis_un_essai_les_essais_suivants_et_la_livraison_sont_proposes()
+    public void Depuis_un_essai_seule_la_case_decide_des_essais_proposes()
     {
-        Assert.Equal("1.0.5", Proposed("1.0.4", false, Release("v1.0.3", true), Release("v1.0.5", true)));
-        Assert.Equal("1.1.0", Proposed("1.0.4", false, Release("v1.0.5", true), Release("v1.1")));
-        Assert.Equal("1.1.1", Proposed("1.0.4", false, Release("v1.1"), Release("v1.1.1", true)));
-        Assert.Null(Proposed("1.0.4", false, Release("v1.0.4", true), Release("v1.0.2", true)));
+        Assert.Null(Proposed("1.0.4", false, Release("v1.0.5", true)));
+        Assert.Equal("1.1.0", Proposed("1.0.4", false, Release("v1.0.5", true), Release("v1.1"), Release("v1.1.1", true)));
+        Assert.Equal("1.0.5", Proposed("1.0.4", true, Release("v1.0.3", true), Release("v1.0.5", true)));
+        Assert.Equal("1.1.1", Proposed("1.0.4", true, Release("v1.1"), Release("v1.1.1", true)));
+        Assert.Null(Proposed("1.0.4", true, Release("v1.0.4", true), Release("v1.0.2", true)));
     }
 
     [Fact]
@@ -102,8 +103,15 @@ public class UpdateTests
     [Fact]
     public void Une_release_sans_actifs_ou_brouillon_est_ignoree()
     {
-        Assert.Equal("1.1.0", Proposed("1.0.0", false, Release("v1.1"), Release("v1.2", assets: false), Release("v1.3", draft: true)));
-        Assert.Null(Proposed("1.0.0", false, Release("v1.2", assets: false), Release("pas-un-numero")));
+        Assert.Equal("1.1.0", Proposed("1.0.0", false, Release("v1.1"), Release("v1.3", draft: true), Release("pas-un-numero")));
+        Assert.Null(Proposed("1.0.0", false, Release("v1.2", assets: false)));
+    }
+
+    [Fact]
+    public void Seule_la_derniere_version_en_ligne_est_consideree()
+    {
+        Assert.Null(Proposed("1.0.0", false, Release("v1.1"), Release("v1.2", assets: false)));
+        Assert.Equal("1.10.0", Proposed("1.2.0", false, Release("v1.10"), Release("v1.9")));
     }
 
     [Fact]
@@ -128,19 +136,22 @@ public class UpdateTests
     [Fact]
     public void Une_empreinte_tronquee_est_refusee() => Assert.Null(UpdateService.ParseChecksum("abcdef"));
 
-    [Theory]
-    [InlineData("v1.1", true)]
-    [InlineData("v1.1.3", true)]
-    [InlineData("v1.1.0", false)]
-    [InlineData("v1", false)]
-    [InlineData("1.1", false)]
-    public void Le_workflow_refuse_une_etiquette_vXY0(string tag, bool accepted)
+    [Fact]
+    public void Aucun_workflow_ne_publie_sur_etiquette()
     {
-        var workflow = File.ReadAllText(Path.Combine(Fixtures.RepositoryRoot(), ".github", "workflows", "release.yml"));
-        var pattern = Regex.Match(workflow, @"-notmatch '([^']+)'").Groups[1].Value;
-        Assert.Contains("[int]$Matches[4] -eq 0", workflow);
-        var match = Regex.Match(tag, pattern);
-        Assert.Equal(accepted, match.Success && (!match.Groups[3].Success || int.Parse(match.Groups[4].Value) != 0));
+        var workflows = Path.Combine(Fixtures.RepositoryRoot(), ".github", "workflows");
+        var files = Directory.Exists(workflows) ? Directory.GetFiles(workflows, "*.yml") : [];
+        Assert.All(files, f => Assert.DoesNotMatch(@"(?m)^\s*tags\s*:", File.ReadAllText(f)));
+    }
+
+    [Fact]
+    public void La_publication_se_fait_par_le_script_commun()
+    {
+        var root = Fixtures.RepositoryRoot();
+        using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "publication.json")));
+        Assert.Equal("Versions.props", json.RootElement.GetProperty("version").GetProperty("fichier").GetString());
+        Assert.Equal("NasMonitorVersion", json.RootElement.GetProperty("version").GetProperty("xml").GetString());
+        Assert.True(File.Exists(Path.Combine(root, "publier.cmd")));
     }
 
     [Fact]
